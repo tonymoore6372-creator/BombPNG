@@ -9,7 +9,6 @@ object Rules {
      */
     fun validate(cards: List<Card>, top: Card, penalty: Int): String? {
         if (cards.isEmpty()) return "Select a card first."
-        if (cards.size == 1 && cards[0].isBomb) return null
         if (penalty > 0) {
             return if (cards.size == 1 && cards[0].rank == Rank.TWO) null
             else "Play a single 2 to pass on the +$penalty, or draw."
@@ -20,7 +19,7 @@ object Rules {
         if (!matches(cards.first(), top)) return "First card must match ${top.label} by suit or rank."
         for (i in 1 until cards.size) {
             val c = cards[i]
-            if (!c.isBomb && !matches(cards[i - 1], c)) {
+            if (!matches(cards[i - 1], c)) {
                 return "${c.label} doesn't match ${cards[i - 1].label}."
             }
         }
@@ -39,7 +38,6 @@ object Rules {
         limit: Int = 300
     ): List<List<Card>> {
         val plays = mutableListOf<List<Card>>()
-        hand.firstOrNull { it.isBomb }?.let { plays += listOf(it) }
         if (penalty > 0) {
             hand.filter { it.rank == Rank.TWO }.forEach { plays += listOf(it) }
             return plays
@@ -49,7 +47,7 @@ object Rules {
             val prev = chain.last()
             for (c in remaining) {
                 if (plays.size >= limit) return
-                if (!c.isBomb && !matches(prev, c)) continue
+                if (!matches(prev, c)) continue
                 if (c.needsCover) {
                     if (chain.size < maxLeaders) extend(chain + c, remaining - c)
                 } else {
@@ -60,7 +58,7 @@ object Rules {
 
         for (c in hand) {
             if (plays.size >= limit) break
-            if (c.isBomb || !matches(c, top)) continue
+            if (!matches(c, top)) continue
             if (c.needsCover) extend(listOf(c), hand - c) else plays += listOf(c)
         }
         return plays

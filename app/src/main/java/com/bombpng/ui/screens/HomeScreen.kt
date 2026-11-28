@@ -45,9 +45,9 @@ fun HomeScreen(onStart: (opponents: Int, target: Int) -> Unit) {
             Text(
                 "HOW TO PLAY\n" +
                     "• Match the top card's suit or rank, or draw 1 if you can't.\n" +
-                    "• 7♥ = BOMB: play it any time to end the round. Caught holding it = 50 pts.\n" +
-                    "• 2 = next player picks up 2 (play a 2 to stack it on). 2s and 4s cost 20 pts in hand.\n" +
-                    "• 4 = reverse direction (extra turn in 1v1).\n" +
+                    "• 7♥ = BOMB: play it like any card (suit or rank) to end the round. Caught holding it = 50 pts.\n" +
+                    "• 2 = next player picks up 2 (play a 2 to cancel it). 2s and 4s cost 20 pts in hand.\n" +
+                    "• 4 = play goes back one player, then clockwise resumes (extra turn in 1v1).\n" +
                     "• 8 and J can't go alone — tap them first, then a matching cover card, then Play.\n" +
                     "• A=1, 3=3, 5=5, 6=6, 7=7, 8=8, 9=9, 10=10, J=2, Q=4, K=3.",
                 modifier = Modifier.padding(14.dp), fontSize = 13.sp, lineHeight = 19.sp

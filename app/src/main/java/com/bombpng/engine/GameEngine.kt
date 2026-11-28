@@ -81,20 +81,26 @@ object GameEngine {
         if (newHand.isEmpty()) return endRound(base, RoundEnd.HAND_EMPTIED, player.id)
 
         var penalty = s.penalty
-        var dir = s.direction
-        var extraTurn = false
+        var next = wrap(s.current + s.direction, players.size)
         var note = ""
         when (last.rank) {
-            Rank.TWO -> { penalty += 2; note = " — next player must pick up $penalty!" }
-            Rank.FOUR -> {
-                dir = -dir
-                if (players.size == 2) { extraTurn = true; note = " — reverse = extra turn!" }
-                else note = " — direction reversed!"
+            Rank.TWO -> if (s.penalty > 0) {
+                penalty = 0
+                note = " — pickup stopped!"
+            } else {
+                penalty = 2
+                note = " — next player must pick up 2!"
+            }
+            Rank.FOUR -> if (players.size == 2) {
+                next = s.current
+                note = " — extra turn!"
+            } else {
+                next = wrap(s.current - s.direction, players.size)
+                note = " — back to the previous player!"
             }
             else -> {}
         }
-        val next = if (extraTurn) s.current else wrap(s.current + dir, players.size)
-        return base.copy(penalty = penalty, direction = dir, current = next, message = base.message + note)
+        return base.copy(penalty = penalty, current = next, message = base.message + note)
     }
 
     /** Draw 1 (only if no normal play), or take the whole stacked penalty. Ends the turn. */

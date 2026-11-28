@@ -30,9 +30,10 @@ class RulesTest {
         assertNull(Rules.validate(listOf(c(Rank.EIGHT, Suit.CLUBS), c(Rank.NINE, Suit.CLUBS)), top, 0))
     }
 
-    @Test fun bombAlwaysLegal() {
-        assertNull(Rules.validate(listOf(c(Rank.SEVEN, Suit.HEARTS)), c(Rank.KING, Suit.CLUBS), 0))
-        assertNull(Rules.validate(listOf(c(Rank.SEVEN, Suit.HEARTS)), c(Rank.KING, Suit.CLUBS), 4))
+    @Test fun bombMustMatchSuitOrRank() {
+        assertNull(Rules.validate(listOf(c(Rank.SEVEN, Suit.HEARTS)), c(Rank.KING, Suit.HEARTS), 0))
+        assertNotNull(Rules.validate(listOf(c(Rank.SEVEN, Suit.HEARTS)), c(Rank.KING, Suit.CLUBS), 0))
+        assertNotNull(Rules.validate(listOf(c(Rank.SEVEN, Suit.HEARTS)), c(Rank.KING, Suit.CLUBS), 4))
     }
 
     @Test fun penaltyOnlyAllowsTwo() {
