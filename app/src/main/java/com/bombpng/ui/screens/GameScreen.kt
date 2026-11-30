@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bombpng.engine.Card
 import com.bombpng.engine.GameState
+import com.bombpng.engine.Phase
 import com.bombpng.engine.Player
 import com.bombpng.engine.Rules
 import com.bombpng.ui.components.CardBack
@@ -36,16 +37,19 @@ fun GameScreen(
     onClear: () -> Unit,
     onQuit: () -> Unit
 ) {
-    val me = state.players[0]
+    val seat = state.localSeat.coerceIn(0, state.players.lastIndex)
+    val me = state.players[seat]
     val top = state.discardPile.last()
-    val myTurn = state.players[state.current].isHuman
+    val myTurn = state.phase == Phase.PLAYING && state.current == seat
     val sortedHand = remember(me.hand) {
         me.hand.sortedWith(compareBy({ it.suit.ordinal }, { it.rank.ordinal }))
     }
     val playable = remember(me.hand, top, state.penalty, myTurn) {
         if (myTurn) Rules.legalPlays(me.hand, top, state.penalty).flatten().toSet() else emptySet()
     }
-    val canDraw = myTurn && (state.penalty > 0 || !Rules.hasNormalPlay(me.hand, top, 0))
+    // Drawing is always allowed on your turn: the player decides. With a pickup live,
+    // it means taking the pickup.
+    val canDraw = myTurn
 
     Column(Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -58,7 +62,8 @@ fun GameScreen(
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            state.players.drop(1).forEach { OpponentPanel(it, active = state.players[state.current].id == it.id) }
+            state.players.filter { it.id != me.id }
+                .forEach { OpponentPanel(it, active = state.players[state.current].id == it.id) }
         }
 
         Column(
@@ -67,7 +72,7 @@ fun GameScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
-                CardBack(label = "${state.drawPile.size}", onClick = if (canDraw) onDraw else null)
+                CardBack(label = "${state.drawCount}", onClick = if (canDraw) onDraw else null)
                 PlayingCard(top)
             }
             Spacer(Modifier.height(10.dp))

@@ -39,9 +39,9 @@ object Scoring {
             Rank.EIGHT -> 8
             Rank.NINE -> 9
             Rank.TEN -> 10
-            Rank.JACK -> 2
-            Rank.QUEEN -> 4
-            Rank.KING -> 3
+            Rank.JACK -> 45
+            Rank.QUEEN -> 2
+            Rank.KING -> 4
         }
     }
 
@@ -87,8 +87,16 @@ data class GameState(
     val cutter: Int = 0,
     val phase: Phase = Phase.CUT,
     val result: RoundResult? = null,
-    val message: String = ""
+    val message: String = "",
+    /**
+     * LAN clients never receive the real draw pile (it would leak card order), only its
+     * size. When set, [drawCount] reports this instead of [drawPile].
+     */
+    val networkDrawCount: Int? = null,
+    /** Seat index this device controls. 0 for solo/host; assigned by the host when joining. */
+    val localSeat: Int = 0
 ) {
     val matchOver: Boolean get() = players.any { it.score >= config.targetScore }
     val topCard: Card? get() = discardPile.lastOrNull()
+    val drawCount: Int get() = networkDrawCount ?: drawPile.size
 }

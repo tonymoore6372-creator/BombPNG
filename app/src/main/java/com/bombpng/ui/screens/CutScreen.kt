@@ -16,7 +16,7 @@ import com.bombpng.ui.theme.Gold
 import kotlin.math.roundToInt
 
 @Composable
-fun CutScreen(state: GameState, onCut: (Int) -> Unit) {
+fun CutScreen(state: GameState, onCut: (Int) -> Unit, canCut: Boolean = true) {
     val cutter = state.players[state.cutter]
     val shuffler = state.players[state.shuffler]
     var pos by remember { mutableIntStateOf(26) }
@@ -29,10 +29,10 @@ fun CutScreen(state: GameState, onCut: (Int) -> Unit) {
         Text("ROUND ${state.round}", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Gold)
         Spacer(Modifier.height(8.dp))
         Text("${shuffler.name} shuffled the deck.")
-        Text(if (cutter.isHuman) "You are to the right — cut the deck!" else "${cutter.name} is cutting…")
+        Text(if (canCut) "You are to the right — cut the deck!" else "${cutter.name} is cutting…")
         Spacer(Modifier.height(24.dp))
 
-        if (cutter.isHuman) {
+        if (canCut) {
             Text("Cut position: $pos", fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth().height(80.dp)) {

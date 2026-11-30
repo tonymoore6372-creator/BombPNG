@@ -11,11 +11,12 @@ class RulesTest {
         assertEquals(7, Scoring.cardPoints(c(Rank.SEVEN, Suit.CLUBS)))
         assertEquals(20, Scoring.cardPoints(c(Rank.TWO, Suit.SPADES)))
         assertEquals(20, Scoring.cardPoints(c(Rank.FOUR, Suit.SPADES)))
-        assertEquals(2, Scoring.cardPoints(c(Rank.JACK, Suit.HEARTS)))
-        assertEquals(4, Scoring.cardPoints(c(Rank.QUEEN, Suit.HEARTS)))
-        assertEquals(3, Scoring.cardPoints(c(Rank.KING, Suit.HEARTS)))
+        assertEquals(45, Scoring.cardPoints(c(Rank.JACK, Suit.HEARTS)))
+        assertEquals(2, Scoring.cardPoints(c(Rank.QUEEN, Suit.HEARTS)))
+        assertEquals(4, Scoring.cardPoints(c(Rank.KING, Suit.HEARTS)))
         assertEquals(1, Scoring.cardPoints(c(Rank.ACE, Suit.HEARTS)))
-        assertEquals(435, Scoring.handPoints(Deck.standard52()))
+        // A=1 2=20 3=3 4=20 5=5 6=6 7=7(x3)+7H=50 8=8 9=9 10=10 J=45 Q=2 K=4
+        assertEquals(603, Scoring.handPoints(Deck.standard52()))
     }
 
     @Test fun deckHas52UniqueCards() = assertEquals(52, Deck.standard52().toSet().size)

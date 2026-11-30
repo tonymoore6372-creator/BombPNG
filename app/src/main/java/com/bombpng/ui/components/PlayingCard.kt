@@ -12,10 +12,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.bombpng.R
 import com.bombpng.engine.Card
 import com.bombpng.ui.theme.BombRed
 import com.bombpng.ui.theme.Gold
@@ -90,10 +95,26 @@ fun CardBack(modifier: Modifier = Modifier, width: Dp = 62.dp, label: String? = 
             .height(width * 1.42f)
             .clip(shape)
             .background(Color(0xFF8E1B1B))
+            // Kalibobo Lighthouse, Madang Province — the card back artwork.
             .border(2.dp, Color.White, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center
     ) {
-        Text(label ?: "💣", color = Color.White, fontWeight = FontWeight.Bold, fontSize = (width.value * 0.3f).sp)
+        Image(
+            painter = painterResource(R.drawable.card_back),
+            contentDescription = "Kalibobo Lighthouse card back",
+            contentScale = ContentScale.Crop,
+            filterQuality = FilterQuality.High,
+            modifier = Modifier.fillMaxSize()
+        )
+        if (label != null) {
+            Text(
+                label, color = Color.White, fontWeight = FontWeight.Bold,
+                fontSize = (width.value * 0.30f).sp,
+                modifier = Modifier
+                    .background(Color(0xCC000000), RoundedCornerShape(50))
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            )
+        }
     }
 }

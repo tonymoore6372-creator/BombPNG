@@ -103,14 +103,10 @@ object GameEngine {
         return base.copy(penalty = penalty, current = next, message = base.message + note)
     }
 
-    /** Draw 1 (only if no normal play), or take the whole stacked penalty. Ends the turn. */
+    /** Draw 1, or take the pickup when one is live. Always available on your turn. */
     fun draw(s: GameState, rng: Random): GameState {
         if (s.phase != Phase.PLAYING) return s
         val player = s.players[s.current]
-        val top = s.discardPile.last()
-        if (s.penalty == 0 && Rules.hasNormalPlay(player.hand, top, 0)) {
-            return s.copy(message = "You have a playable card — you can't draw.")
-        }
         val count = if (s.penalty > 0) s.penalty else 1
         var draw = s.drawPile
         var disc = s.discardPile
