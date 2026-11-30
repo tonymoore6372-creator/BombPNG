@@ -14,8 +14,28 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.4.1
-      - run: gradle :app:testDebugUnitTest :app:assembleDebug
-      - uses: actions/upload-artifact@v4
+      # Compiler errors are written to the job log, but this sandbox's network cannot
+      # download raw logs. Mirroring them as ::error:: annotations makes them readable
+      # through the checks API, and keeps the full log as an artifact.
+      - name: Build and test
+        run: |
+          set -o pipefail
+          gradle :app:testDebugUnitTest :app:assembleDebug --console=plain 2>&1 | tee build.log
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
         with:
           name: BombPNG-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+      - name: Surface build errors
+        if: failure()
+        run: |
+          grep -E "^(e: |w: .*error)|error:|Unresolved|FAILURE:|What went wrong" build.log \
+            | head -40 \
+            | while IFS= read -r line; do echo "::error::${line//[%$'\r\n']/ }"; done
