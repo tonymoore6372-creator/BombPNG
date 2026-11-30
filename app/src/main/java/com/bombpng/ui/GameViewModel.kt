@@ -188,7 +188,7 @@ class GameViewModel : ViewModel() {
     fun joinGame(host: String, port: Int, name: String) {
         stopNetwork()
         mode = GameMode.JOIN
-        lastConfig = GameConfig(1, target)
+        // The host owns the match config; snapshots carry it, so nothing local to set.
         resetSelection()
         _state.value = null
         client = LanClient(
